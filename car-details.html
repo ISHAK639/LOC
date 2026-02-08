@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Details - ksiiiri.rent</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .details-container {
+            padding: 4rem 0;
+            display: flex;
+            gap: 3rem;
+        }
+
+        .car-gallery {
+            flex: 1.5;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1rem;
+        }
+
+        .booking-sidebar {
+            flex: 1;
+            background: #fff;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            height: fit-content;
+        }
+
+        .car-title {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .car-price-tag {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            font-weight: 700;
+            margin-bottom: 2rem;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background-color: var(--bg-color);
+            border-radius: 10px;
+        }
+
+        .spec-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+
+        .spec-item i {
+            color: var(--accent-color);
+            width: 25px;
+        }
+
+        .booking-form .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .booking-form label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .booking-form input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .total-price {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding: 1rem;
+            background: var(--bg-color);
+            border-radius: 5px;
+        }
+
+        @media (max-width: 900px) {
+            .details-container {
+                flex-direction: column;
+            }
+
+            .main-image {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="main-header">
+        <div class="container header-content">
+            <a href="index.html" class="logo">ksiiiri.rent</a>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="cars.html" class="active">Cars</a></li>
+                    <li><a href="brands.html">Brands</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="mobile-menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <div id="loading-message" style="text-align: center; padding: 5rem;">
+            <h2>Loading Car Details...</h2>
+        </div>
+
+        <div class="details-container" id="details-content" style="display: none;">
+            <!-- Car Info & Gallery -->
+            <div class="car-gallery">
+                <h1 class="car-title" id="car-make-model">Car Name</h1>
+                <p class="car-price-tag" id="car-price-display">0 DH / Day</p>
+
+                <img src="" alt="Car Image" class="main-image" id="car-main-image">
+
+                <div class="specs-grid">
+                    <div class="spec-item"><i class="fas fa-gas-pump"></i> <span id="spec-fuel">-</span></div>
+                    <div class="spec-item"><i class="fas fa-cog"></i> <span id="spec-trans">-</span></div>
+                    <div class="spec-item"><i class="fas fa-calendar-alt"></i> <span id="spec-year">-</span></div>
+                    <div class="spec-item"><i class="fas fa-map-marker-alt"></i> <span id="spec-location">-</span></div>
+                </div>
+
+                <h3>Description</h3>
+                <p id="car-description" style="margin-bottom: 2rem;">-</p>
+
+                <h3>Owner</h3>
+                <div style="display: flex; gap: 1rem; align-items: center; margin-bottom: 2rem;">
+                    <div style="width: 50px; height: 50px; background: #ddd; border-radius: 50%;"></div>
+                    <div>
+                        <h4 style="margin: 0;">Verified Owner</h4>
+                        <p style="margin: 0; font-size: 0.9rem; color: #666;">Member since 2024</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Sidebar -->
+            <div class="booking-sidebar">
+                <h3 style="margin-bottom: 1.5rem; text-align: center;">Book This Car</h3>
+                <form class="booking-form" id="booking-form">
+                    <div class="form-group">
+                        <label>Pickup Date</label>
+                        <input type="date" id="start-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Return Date</label>
+                        <input type="date" id="end-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="user-name" required placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="user-phone" required placeholder="+212 6...">
+                    </div>
+
+                    <div class="total-price" id="total-price-box">
+                        Total: 0 DH
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block"
+                        style="width: 100%; margin-top: 1rem;">Confirm Booking</button>
+                    <p style="font-size: 0.8rem; color: #888; text-align: center; margin-top: 10px;">Free cancellation
+                        up to 48h before pickup.</p>
+                </form>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="main-footer">
+        <!-- Keep consistent footer -->
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h3>ksiiiri.rent</h3>
+                </div>
+                <!-- ... -->
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2024 ksiiiri.rent. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const carId = urlParams.get('id');
+
+            if (!carId) {
+                alert('No car specified. Redirecting to home.');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            let currentCar = null;
+
+            // Fetch Car Details
+            try {
+                const res = await fetch(`http://localhost:3000/api/cars/${carId}`);
+                if (!res.ok) throw new Error('Car not found');
+                currentCar = await res.json();
+
+                // Render Details
+                document.getElementById('car-make-model').textContent = `${currentCar.make} ${currentCar.model}`;
+                document.getElementById('car-price-display').textContent = `${currentCar.price_per_day} DH / Day`;
+                document.getElementById('car-main-image').src = currentCar.image;
+                document.getElementById('spec-fuel').textContent = currentCar.fuel_type;
+                document.getElementById('spec-trans').textContent = currentCar.transmission;
+                document.getElementById('spec-year').textContent = currentCar.year;
+                document.getElementById('spec-location').textContent = currentCar.location;
+                document.getElementById('car-description').textContent = currentCar.description;
+
+                // Show Content
+                document.getElementById('loading-message').style.display = 'none';
+                document.getElementById('details-content').style.display = 'flex';
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('loading-message').innerHTML = '<h2>Error loading car details.</h2><a href="index.html">Go Back</a>';
+            }
+
+            // Price Calculation Logic
+            const startDateInput = document.getElementById('start-date');
+            const endDateInput = document.getElementById('end-date');
+            const priceBox = document.getElementById('total-price-box');
+
+            function calculateTotal() {
+                const start = new Date(startDateInput.value);
+                const end = new Date(endDateInput.value);
+
+                if (start && end && end > start) {
+                    const diffTime = Math.abs(end - start);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    const total = diffDays * currentCar.price_per_day;
+                    priceBox.textContent = `Total: ${total} DH (${diffDays} Days)`;
+                } else {
+                    priceBox.textContent = 'Total: 0 DH';
+                }
+            }
+
+            startDateInput.addEventListener('change', calculateTotal);
+            endDateInput.addEventListener('change', calculateTotal);
+
+            // Handle Booking Submission
+            document.getElementById('booking-form').addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const bookingData = {
+                    carId: currentCar.id,
+                    startDate: startDateInput.value,
+                    endDate: endDateInput.value,
+                    userName: document.getElementById('user-name').value,
+                    userPhone: document.getElementById('user-phone').value,
+                    totalPrice: priceBox.textContent // In a real app, recalculate on server
+                };
+
+                try {
+                    const res = await fetch('http://localhost:3000/api/bookings', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(bookingData)
+                    });
+                    const data = await res.json();
+
+                    if (data.success) {
+                        alert('Booking request submitted successfully! We will contact you shortly.');
+                        window.location.href = 'index.html';
+                    } else {
+                        alert('Booking failed. Please try again.');
+                    }
+                } catch (err) {
+                    console.error('Booking error:', err);
+                    alert('An error occurred.');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

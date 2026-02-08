@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard - ksiiiri.rent</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .dashboard-container {
+            padding: 4rem 0;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .login-card {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+        }
+
+        .login-card input {
+            padding: 12px;
+            width: 80%;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .bookings-list {
+            margin-top: 2rem;
+        }
+
+        .booking-card {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="main-header">
+        <div class="container header-content">
+            <a href="index.html" class="logo">ksiiiri.rent</a>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="search.html">Search</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container dashboard-container">
+        <h1 class="text-center mb-4">My Dashboard</h1>
+
+        <div id="login-section" class="login-card">
+            <h2>Check Your Bookings</h2>
+            <p>Enter your email or phone number used during booking.</p>
+            <input type="text" id="user-identifier" placeholder="Email or Phone">
+            <button class="btn btn-primary" onclick="loadBookings()">View Bookings</button>
+        </div>
+
+        <div id="bookings-section" style="display: none;">
+            <h3>Your Bookings</h3>
+            <div id="bookings-list" class="bookings-list">
+                <!-- Injected here -->
+            </div>
+            <button class="btn btn-outline" style="margin-top: 2rem;" onclick="location.reload()">Check Another</button>
+        </div>
+    </main>
+
+    <script>
+        async function loadBookings() {
+            const identifier = document.getElementById('user-identifier').value;
+            if (!identifier) return alert('Please enter your email or phone');
+
+            try {
+                const res = await fetch(`http://localhost:3000/api/bookings?email=${identifier}`);
+                constbookings = await res.json();
+
+                if (!res.ok) throw new Error('Error fetching bookings');
+
+                const list = document.getElementById('bookings-list');
+                list.innerHTML = '';
+
+                if (bookings.length === 0) {
+                    list.innerHTML = '<p>No bookings found for this user.</p>';
+                } else {
+                    bookings.forEach(b => {
+                        list.innerHTML += `
+                            <div class="booking-card">
+                                <div>
+                                    <h4>Booking #${b.id}</h4>
+                                    <p>${b.startDate} to ${b.endDate}</p>
+                                    <small>Car ID: ${b.carId}</small>
+                                </div>
+                                <div>
+                                    <span style="font-weight: bold;">${b.status.toUpperCase()}</span>
+                                    <p>${b.totalPrice}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('bookings-section').style.display = 'block';
+            } catch (err) {
+                console.error(err);
+                alert('Could not find bookings. Try again.');
+            }
+        }
+    </script>
+</body>
+
+</html>

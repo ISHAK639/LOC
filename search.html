@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Cars - ksiiiri.rent</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@400;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .search-page-container {
+            display: flex;
+            gap: 2rem;
+            padding: 2rem 0;
+        }
+
+        .sidebar-filters {
+            width: 280px;
+            flex-shrink: 0;
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            height: fit-content;
+        }
+
+        .filter-section {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 1.5rem;
+        }
+
+        .filter-section:last-child {
+            border-bottom: none;
+        }
+
+        .filter-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+
+        .filter-group-vertical {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .search-results-main {
+            flex-grow: 1;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        /* Range Slider Styling (Basic) */
+        input[type=range] {
+            width: 100%;
+        }
+
+        @media (max-width: 900px) {
+            .search-page-container {
+                flex-direction: column;
+            }
+
+            .sidebar-filters {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="main-header">
+        <div class="container header-content">
+            <a href="index.html" class="logo">ksiiiri.rent</a>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="cars.html" class="active">Cars</a></li>
+                    <li><a href="brands.html">Brands</a></li>
+                    <li><a href="about.html">About</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="mobile-menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <div class="page-header">
+            <h1>Find Your Perfect Ride</h1>
+        </div>
+
+        <div class="search-page-container">
+            <!-- Sidebar Filters -->
+            <aside class="sidebar-filters">
+                <div class="filter-section">
+                    <h3 class="filter-title">Location</h3>
+                    <div class="filter-group-vertical">
+                        <input type="text" id="location-filter" placeholder="Enter City (e.g., Beni Mellal)"
+                            style="padding: 8px; width: 100%;">
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3 class="filter-title">Price Range (per day)</h3>
+                    <div class="filter-group-vertical">
+                        <input type="range" id="price-range" min="100" max="2000" step="50"
+                            oninput="document.getElementById('price-val').innerText = this.value + ' DH'">
+                        <span id="price-val">1000 DH</span>
+                    </div>
+                </div>
+
+                <div class="filter-section">
+                    <h3 class="filter-title">Make</h3>
+                    <div class="filter-group-vertical">
+                        <label><input type="checkbox" name="make" value="Dacia"> Dacia</label>
+                        <label><input type="checkbox" name="make" value="Renault"> Renault</label>
+                        <label><input type="checkbox" name="make" value="Peugeot"> Peugeot</label>
+                        <label><input type="checkbox" name="make" value="Volkswagen"> Volkswagen</label>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%;" onclick="applyFilters()">Apply Filters</button>
+            </aside>
+
+            <!-- Results Data -->
+            <div class="search-results-main">
+                <div class="results-header">
+                    <h2 id="results-count">Showing all cars</h2>
+                </div>
+
+                <div class="cars-grid" id="search-results-grid">
+                    <!-- Results injected here -->
+                    <p>Loading cars...</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <h3>ksiiiri.rent</h3>
+                </div>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2024 ksiiiri.rent. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Inline script for search page specific logic or move to main.js later
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchCarsForSearch();
+        });
+
+        async function fetchCarsForSearch() {
+            const grid = document.getElementById('search-results-grid');
+            grid.innerHTML = '<p>Loading...</p>';
+
+            try {
+                const res = await fetch('http://localhost:3000/api/cars');
+                window.allCars = await res.json(); // Store for client-side filtering simplicity
+                renderCars(window.allCars);
+            } catch (e) {
+                console.error(e);
+                grid.innerHTML = '<p>Error loading cars.</p>';
+            }
+        }
+
+        function renderCars(cars) {
+            const grid = document.getElementById('search-results-grid');
+            document.getElementById('results-count').innerText = `Showing ${cars.length} cars`;
+            grid.innerHTML = '';
+
+            if (cars.length === 0) {
+                grid.innerHTML = '<p>No cars found matching your criteria.</p>';
+                return;
+            }
+
+            cars.forEach(car => {
+                const card = document.createElement('div');
+                card.className = 'car-card';
+                card.innerHTML = `
+                    <div class="car-image">
+                        <img src="${car.image}" alt="${car.make}">
+                    </div>
+                    <div class="car-info">
+                        <h3>${car.make} ${car.model}</h3>
+                        <p class="price">${car.price_per_day} DH / Day</p>
+                        <div class="car-specs">
+                            <span><i class="fas fa-map-marker-alt"></i> ${car.location}</span>
+                            <span><i class="fas fa-gas-pump"></i> ${car.fuel_type}</span>
+                        </div>
+                        <a href="car-details.html?id=${car.id}" class="btn btn-outline btn-block">View Details</a>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function applyFilters() {
+            const maxPrice = document.getElementById('price-range').value;
+            const location = document.getElementById('location-filter').value.toLowerCase();
+            const checkedMakes = Array.from(document.querySelectorAll('input[name="make"]:checked')).map(cb => cb.value);
+
+            const filtered = window.allCars.filter(car => {
+                const priceMatch = car.price_per_day <= maxPrice;
+                const locMatch = !location || car.location.toLowerCase().includes(location);
+                const makeMatch = checkedMakes.length === 0 || checkedMakes.includes(car.make);
+                return priceMatch && locMatch && makeMatch;
+            });
+
+            renderCars(filtered);
+        }
+    </script>
+</body>
+
+</html>

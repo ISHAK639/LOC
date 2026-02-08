@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - ESCO Cars</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .admin-container {
+            padding: 3rem 0;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 2rem;
+        }
+
+        .admin-sidebar {
+            background: var(--primary-color);
+            color: #fff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            height: fit-content;
+        }
+
+        .admin-nav li {
+            margin-bottom: 1rem;
+        }
+
+        .admin-nav a {
+            color: #ccc;
+            display: block;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .admin-nav a:hover,
+        .admin-nav a.active {
+            background: var(--accent-color);
+            color: var(--primary-color);
+        }
+
+        .admin-panel {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table th {
+            background-color: #f9f9f9;
+            font-weight: 700;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            background: #eee;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Form for adding car */
+        .add-car-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .form-full {
+            grid-column: span 2;
+        }
+
+        .add-car-form input,
+        .add-car-form select,
+        .add-car-form textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="main-header">
+        <div class="container header-content">
+            <a href="index.html" class="logo">ksiiiri.rent Admin</a>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li><a href="index.html">View Site</a></li>
+                    <li><a href="#" onclick="logout()">Logout</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container admin-container">
+        <aside class="admin-sidebar">
+            <h3 style="color: var(--accent-color); margin-bottom: 1.5rem;">Dashboard</h3>
+            <ul class="admin-nav">
+                <li><a href="#" class="active" onclick="switchTab('cars')">Manage Cars</a></li>
+                <li><a href="#" onclick="switchTab('bookings')">Bookings</a></li>
+            </ul>
+        </aside>
+
+        <section class="admin-content">
+            <!-- Cars Panel -->
+            <div id="cars-panel" class="admin-panel">
+                <div class="panel-header">
+                    <h2>Car Listings</h2>
+                    <button class="btn btn-primary" onclick="showAddCarForm()">+ Add New Car</button>
+                </div>
+
+                <div id="add-car-modal"
+                    style="display:none; margin-bottom: 2rem; background: #f9f9f9; padding: 1.5rem; border-radius: 10px;">
+                    <h3>Add New Car</h3>
+                    <form class="add-car-form" id="new-car-form">
+                        <div>
+                            <label>Make</label>
+                            <input type="text" name="make" required>
+                        </div>
+                        <div>
+                            <label>Model</label>
+                            <input type="text" name="model" required>
+                        </div>
+                        <div>
+                            <label>Year</label>
+                            <input type="number" name="year" required>
+                        </div>
+                        <div>
+                            <label>Price/Day (DH)</label>
+                            <input type="number" name="price_per_day" required>
+                        </div>
+                        <div>
+                            <label>Fuel Type</label>
+                            <select name="fuel_type">
+                                <option>Diesel</option>
+                                <option>Petrol</option>
+                                <option>Electric</option>
+                                <option>Hybrid</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Transmission</label>
+                            <select name="transmission">
+                                <option>Manual</option>
+                                <option>Automatic</option>
+                            </select>
+                        </div>
+                        <div class="form-full">
+                            <label>Image URL</label>
+                            <input type="url" name="image" required placeholder="https://example.com/car.jpg">
+                        </div>
+                        <div class="form-full">
+                            <label>Location</label>
+                            <input type="text" name="location" required placeholder="e.g. Beni Mellal">
+                        </div>
+                        <div class="form-full">
+                            <label>Description</label>
+                            <textarea name="description" rows="3"></textarea>
+                        </div>
+                        <div class="form-full">
+                            <button type="submit" class="btn btn-primary">Save Car</button>
+                            <button type="button" class="btn btn-outline" onclick="hideAddCarForm()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Car</th>
+                            <th>Price</th>
+                            <th>Location</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cars-table-body">
+                        <!-- JS Injection -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Bookings Panel -->
+            <div id="bookings-panel" class="admin-panel" style="display: none;">
+                <div class="panel-header">
+                    <h2>Recent Bookings</h2>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Customer</th>
+                            <th>Car ID</th>
+                            <th>Dates</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings-table-body">
+                        <!-- JS Injection -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCars();
+        });
+
+        function switchTab(tab) {
+            document.querySelectorAll('.admin-nav a').forEach(a => a.classList.remove('active'));
+            event.target.classList.add('active'); // Quick hack for target
+
+            if (tab === 'cars') {
+                document.getElementById('cars-panel').style.display = 'block';
+                document.getElementById('bookings-panel').style.display = 'none';
+                loadCars();
+            } else {
+                document.getElementById('cars-panel').style.display = 'none';
+                document.getElementById('bookings-panel').style.display = 'block';
+                loadBookings();
+            }
+        }
+
+        async function loadCars() {
+            const res = await fetch('http://localhost:3000/api/cars');
+            const cars = await res.json();
+            const tbody = document.getElementById('cars-table-body');
+            tbody.innerHTML = '';
+
+            cars.forEach(car => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><img src="${car.image}" width="60" style="border-radius: 5px;"></td>
+                        <td>${car.make} ${car.model} (${car.year})</td>
+                        <td>${car.price_per_day} DH</td>
+                        <td>${car.location}</td>
+                        <td>
+                            <button class="btn" style="color: red;" onclick="deleteCar(${car.id})"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function loadBookings() {
+            const res = await fetch('http://localhost:3000/api/admin/bookings');
+            const bookings = await res.json();
+            const tbody = document.getElementById('bookings-table-body');
+            tbody.innerHTML = '';
+
+            bookings.forEach(b => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>#${b.id.toString().slice(-4)}</td>
+                        <td>${b.userName}<br><small>${b.userPhone}</small></td>
+                        <td>${b.carId}</td>
+                        <td>${b.startDate} to ${b.endDate}</td>
+                        <td>${b.totalPrice}</td>
+                        <td><span class="status-badge status-pending">${b.status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function deleteCar(id) {
+            if (!confirm('Are you sure?')) return;
+            await fetch(`http://localhost:3000/api/admin/cars/${id}`, { method: 'DELETE' });
+            loadCars();
+        }
+
+        function showAddCarForm() {
+            document.getElementById('add-car-modal').style.display = 'block';
+        }
+
+        function hideAddCarForm() {
+            document.getElementById('add-car-modal').style.display = 'none';
+        }
+
+        // Add Car Submit
+        document.getElementById('new-car-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                const res = await fetch('http://localhost:3000/api/admin/cars', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                    alert('Car added successfully');
+                    e.target.reset();
+                    hideAddCarForm();
+                    loadCars();
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Error adding car');
+            }
+        });
+
+        function logout() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>
